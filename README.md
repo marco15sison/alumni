@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Alumni Survey System
 
 A simple web-based Alumni Survey System built with Express.js and MySQL.
@@ -83,3 +84,6 @@ npm start
 3. What skills do you use most in your current role?
 4. Would you recommend our institution to others?
 5. What additional support would have helped your career transition?
+=======
+# alumni
+>>>>>>> ba3cc1d6ef7323c7b5d83978c7281f6eff5e45c0
