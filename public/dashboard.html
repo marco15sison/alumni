@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Alumni Survey System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <div>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/survey">Survey</a>
+                <a href="/job-history">Job History</a>
+            </div>
+            <div>
+                <button onclick="logout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        
+        <div class="header">
+            <h1>Alumni Dashboard</h1>
+            <p>Welcome to your alumni portal</p>
+        </div>
+        
+        <div class="content">
+            <div class="grid">
+                <div class="card">
+                    <h3>Complete Survey</h3>
+                    <p>Share your career journey and help improve our programs</p>
+                    <a href="/survey" class="btn mt-20">Take Survey</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Job History</h3>
+                    <p>Track and manage your professional experience</p>
+                    <a href="/job-history" class="btn mt-20">Manage Jobs</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Profile</h3>
+                    <p>Update your personal information and preferences</p>
+                    <button class="btn btn-secondary mt-20" disabled>Coming Soon</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Logout failed:', error);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey - Alumni Survey System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <div>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/survey">Survey</a>
+                <a href="/job-history">Job History</a>
+            </div>
+            <div>
+                <button onclick="logout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        
+        <div class="header">
+            <h1>Alumni Survey</h1>
+            <p>Help us improve by sharing your experience</p>
+        </div>
+        
+        <div class="content">
+            <div id="message"></div>
+            <div id="loading">Loading questions...</div>
+            
+            <form id="surveyForm" style="display: none;">
+                <div id="questions"></div>
+                <button type="submit" class="btn">Submit Survey</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+
+        async function loadQuestions() {
+            try {
+                const response = await fetch('/api/questions');
+                if (response.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                questions = await response.json();
+                renderQuestions();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('surveyForm').style.display = 'block';
+            } catch (error) {
+                document.getElementById('loading').innerHTML = 
+                    '<div class="alert alert-error">Failed to load questions</div>';
+            }
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions');
+            container.innerHTML = '';
+
+            questions.forEach(question => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'form-group';
+                
+                let inputHtml = '';
+                
+                if (question.question_type === 'text') {
+                    inputHtml = `<textarea name="question_${question.id}" rows="3" required></textarea>`;
+                } else if (question.question_type === 'select') {
+                    const options = JSON.parse(question.options || '[]');
+                    inputHtml = `<select name="question_${question.id}" required>
+                        <option value="">Select an option</option>
+                        ${options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>`;
+                } else if (question.question_type === 'radio') {
+                    const options = JSON.parse(question.options || '[]');
+                    inputHtml = options.map(opt => 
+                        `<label style="display: flex; align-items: center; margin-bottom: 10px;">
+                            <input type="radio" name="question_${question.id}" value="${opt}" required style="width: auto; margin-right: 10px;">
+                            ${opt}
+                        </label>`
+                    ).join('');
+                }
+                
+                questionDiv.innerHTML = `
+                    <label>${question.question_text}</label>
+                    ${inputHtml}
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+        }
+
+        document.getElementById('surveyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const answers = [];
+            
+            questions.forEach(question => {
+                const answer = formData.get(`question_${question.id}`);
+                if (answer) {
+                    answers.push({
+                        questionId: question.id,
+                        answerText: answer
+                    });
+                }
+            });
+            
+            try {
+                const response = await fetch('/api/survey', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ answers })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('message').innerHTML = 
+                        '<div class="alert alert-success">Survey submitted successfully!</div>';
+                    document.getElementById('surveyForm').reset();
+                } else {
+                    document.getElementById('message').innerHTML = 
+                        '<div class="alert alert-error">' + result.error + '</div>';
+                }
+            } catch (error) {
+                document.getElementById('message').innerHTML = 
+                    '<div class="alert alert-error">Failed to submit survey</div>';
+            }
+        });
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Logout failed:', error);
+            }
+        }
+
+        // Load questions on page load
+        loadQuestions();
+    </script>
+</body>
+</html>
